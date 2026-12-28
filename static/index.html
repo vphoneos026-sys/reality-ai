@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131c">
+  <title>Reality AI — استوديو الصور المحلي</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c0f17;--panel:#151a26;--line:#283044;--text:#f4f6fb;--muted:#aab3c5;--accent:#8b7cff;--accent2:#54d6bd}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#242047 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+    .wrap{max-width:1120px;margin:auto;padding:32px 20px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--accent)}.status{font-size:12px;color:var(--accent2);border:1px solid #28594f;border-radius:99px;padding:5px 11px}
+    h1{font-size:clamp(27px,5vw,42px);line-height:1.2;margin:0 0 10px}.sub{color:var(--muted);margin:0 0 28px}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:20px}
+    .panel{background:linear-gradient(145deg,#191f2e,#121722);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}.panel h2{font-size:17px;margin:0 0 16px}
+    label{display:block;color:#d9deea;font-size:13px;margin:14px 0 7px}textarea,input,select{width:100%;background:#0d121d;color:var(--text);border:1px solid #30394e;border-radius:10px;padding:11px 12px;font:inherit;outline:none}textarea{min-height:120px;resize:vertical}textarea:focus,input:focus,select:focus{border-color:var(--accent)}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.hint{font-size:12px;color:var(--muted);margin-top:7px}.actions{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+    button{border:0;border-radius:11px;padding:11px 18px;font:700 14px system-ui;cursor:pointer;background:var(--accent);color:white}button:disabled{opacity:.55;cursor:wait}.secondary{background:#252d40;color:#e8ebf4}
+    .preview{min-height:340px;display:grid;place-items:center;background:#0d121d;border:1px dashed #3a4359;border-radius:14px;overflow:hidden}.preview img{display:block;width:100%;height:auto}.empty{text-align:center;color:var(--muted);padding:24px}.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;border:1px solid var(--line);cursor:pointer}
+    #message{color:var(--muted);font-size:13px;min-height:24px}.foot{color:var(--muted);font-size:12px;margin-top:20px}.safe{color:var(--accent2)}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding:22px 14px}.top{align-items:flex-start}.preview{min-height:260px}}
+  </style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top"><div class="brand">Reality <span>AI</span></div><div class="status">● محرك محلي — دون API مدفوع</div></header>
+  <h1>استوديو توليد الصور</h1>
+  <p class="sub">حوّل وصفك إلى صورة باستخدام نموذج مفتوح المصدر يعمل على جهازك.</p>
+  <div class="layout">
+    <section class="panel">
+      <h2>إنشاء صورة جديدة</h2>
+      <label for="prompt">وصف الصورة</label>
+      <textarea id="prompt" placeholder="مثال: مدينة مستقبلية هادئة عند الغروب، إضاءة سينمائية وتفاصيل واقعية..." minlength="3"></textarea>
+      <label for="negative">الوصف المستبعد (اختياري)</label>
+      <input id="negative" placeholder="مثال: blurry, low quality">
+      <div class="grid">
+        <div><label for="size">الأبعاد</label><select id="size"><option value="512">512 × 512</option><option value="640">640 × 640</option><option value="768">768 × 768</option></select></div>
+        <div><label for="steps">خطوات التوليد</label><select id="steps"><option>15</option><option selected>20</option><option>25</option><option>30</option></select></div>
+      </div>
+      <label for="seed">Seed (اختياري لإعادة النتيجة)</label><input id="seed" type="number" min="0" max="4294967295" placeholder="اتركه فارغاً لاختيار تلقائي">
+      <div class="actions"><button id="generate">توليد الصورة</button><button class="secondary" id="refresh">تحديث المعرض</button></div>
+      <p id="message" role="status"></p>
+      <p class="hint">قد يستغرق التحميل الأول للنموذج وقتاً ومساحة تخزين كبيرتين. يعمل CPU ببطء؛ يفضّل GPU متوافق.</p>
+    </section>
+    <section class="panel">
+      <h2>معاينة النتيجة</h2>
+      <div class="preview" id="preview"><div class="empty">ستظهر الصورة هنا بعد اكتمال التوليد.</div></div>
+      <h2 style="margin-top:20px">المعرض المحلي</h2>
+      <div class="gallery" id="gallery"></div>
+    </section>
+  </div>
+  <p class="foot"><span class="safe">● الخصوصية:</span> الطلبات والصور تُعالج وتُحفظ محلياً على الخادم الذي تشغّله. لا يوجد اتصال بخدمة توليد مدفوعة أو مفتاح API.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function loadGallery(){
+  try{const r=await fetch('/api/images');const items=await r.json();$('gallery').innerHTML='';
+    items.forEach(item=>{const img=document.createElement('img');img.src=item.url;img.alt='صورة مولدة';img.loading='lazy';img.onclick=()=>showImage(item.url);$('gallery').appendChild(img)});
+  }catch(e){$('message').textContent='تعذر تحميل المعرض.'}
+}
+function showImage(url){$('preview').innerHTML='';const img=document.createElement('img');img.src=url;$('preview').appendChild(img)}
+$('generate').onclick=async()=>{
+  const prompt=$('prompt').value.trim();if(prompt.length<3){$('message').textContent='اكتب وصفاً أطول للصورة.';return}
+  const size=Number($('size').value),seed=$('seed').value.trim();
+  const payload={prompt,negative_prompt:$('negative').value,width:size,height:size,steps:Number($('steps').value)};
+  if(seed!=='')payload.seed=Number(seed);
+  $('generate').disabled=true;$('message').textContent='جارٍ تجهيز المحرك وتوليد الصورة… قد يستغرق أول تشغيل وقتاً أطول.';
+  try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json();if(!r.ok)throw new Error(data.detail||'فشل التوليد');showImage(data.url);$('message').textContent='اكتمل التوليد — Seed: '+data.seed;await loadGallery()}
+  catch(e){$('message').textContent=e.message}
+  finally{$('generate').disabled=false}
+};
+$('refresh').onclick=loadGallery;loadGallery();
+</script>
+</body>
+</html>
