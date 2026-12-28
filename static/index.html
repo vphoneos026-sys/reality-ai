@@ -60,7 +60,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);
-const phoneBase=()=>$('phoneUrl').value.trim().replace(/\\/$/,'');
+const phoneBase=()=>$('phoneUrl').value.trim().replace(/\/+$/,'');
 async function checkPhone(){
   const base=phoneBase();
   $('engineStatus').textContent='جارٍ فحص المحرك المحلي…';
