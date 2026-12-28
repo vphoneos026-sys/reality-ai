@@ -30,8 +30,9 @@
       <div><label for="engine">المحرك</label><select id="engine"><option value="phone">الهاتف — محلي</option><option value="server">الخادم — Stable Diffusion</option></select></div>
       <div><label for="phoneUrl">عنوان محرك الهاتف</label><input id="phoneUrl" value="http://127.0.0.1:8368" inputmode="url" autocomplete="url"></div>
     </div>
-    <div class="actions"><button class="secondary" id="checkPhone">فحص اتصال الهاتف</button><span id="engineStatus" class="hint">اختر محرك الهاتف بعد تشغيله على هذا الهاتف.</span></div>
-    <p class="hint">وضع الهاتف يرسل الوصف إلى محرك محلي على 127.0.0.1؛ لا يغادر الطلب الهاتف إلى خدمة توليد سحابية. قد يطلب المتصفح إذناً للاتصال المحلي.</p>
+    <div class="actions"><button class="secondary" id="checkBrowser">فحص توافق المتصفح</button><span id="browserStatus" class="hint">يمكن إجراء الفحص دون تثبيت أي تطبيق.</span></div>
+    <div class="actions"><button class="secondary" id="checkPhone">فحص اتصال محرك الهاتف</button><span id="engineStatus" class="hint">يتطلب هذا الفحص محركاً منفصلاً مثبتاً ومشغلاً على الهاتف.</span></div>
+    <p class="hint">فحص WebGPU يختبر دعم المتصفح فقط ولا يضمن أن ذاكرة الهاتف تكفي لتوليد الصور. اتصال 127.0.0.1:8368 لا يعمل حتى يتم تثبيت وتشغيل محرك Android منفصل.</p>
   </section>
   <div class="layout">
     <section class="panel">
@@ -61,6 +62,32 @@
 <script>
 const $=id=>document.getElementById(id);
 const phoneBase=()=>$('phoneUrl').value.trim().replace(/\/+$/,'');
+async function checkBrowser(){
+  const status=$('browserStatus');
+  status.className='hint';
+  if(!window.isSecureContext){
+    status.textContent='يلزم فتح Reality AI عبر HTTPS لفحص WebGPU بأمان.';
+    return;
+  }
+  if(!navigator.gpu){
+    status.textContent='WebGPU غير متاح في هذا المتصفح أو على هذا الجهاز.';
+    return;
+  }
+  status.textContent='جارٍ فحص محول الرسوميات…';
+  try{
+    const adapter=await navigator.gpu.requestAdapter();
+    if(!adapter){
+      status.textContent='لم يعثر المتصفح على محول WebGPU متاح.';
+      return;
+    }
+    const hasF16=adapter.features?.has('shader-f16')||false;
+    status.textContent='WebGPU متاح في المتصفح'+(hasF16?' مع دعم shader-f16.':'، دون تأكيد دعم shader-f16.')+' هذا فحص أولي فقط وليس اختباراً لتوليد الصور.';
+    status.className='hint safe';
+  }catch(e){
+    status.textContent='تعذر فحص WebGPU: '+(e?.message||'رفض المتصفح طلب المحول.');
+  }
+}
+$('checkBrowser').onclick=checkBrowser;
 async function checkPhone(){
   const base=phoneBase();
   $('engineStatus').textContent='جارٍ فحص المحرك المحلي…';
