@@ -65,8 +65,6 @@ form.addEventListener("submit",async event=>{
   else if(localReady){
    reply=await askLocal(message||(ar()?"أرفقت صورة. ماذا يمكنك أن تخبرني؟":"I attached an image. What can you tell me?"),Boolean(file));
    if(file)reply=t("noImageCloud")+"\n\n"+reply;
-   history.push({role:"user",content:message||(ar()?"أرفقت صورة.":"I attached an image.")});
-   history.push({role:"assistant",content:reply});
   }else if(cloudConfigured)reply=await askCloud(message,null);
   else throw new Error(t("noEngine"));
   pending.remove();addMessage(reply);
