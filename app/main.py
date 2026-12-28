@@ -30,23 +30,42 @@ GENERATION_LOCK = threading.Lock()
 
 
 def get_total_memory_gb() -> float | None:
-    """Return host physical RAM in GiB, or None when it cannot be determined."""
+    """Return the effective RAM limit (host or container), in GiB."""
+    limits: list[float] = []
+
+    # Container limits take precedence over host RAM when Reality AI runs in Docker.
+    for cgroup_path in (
+        Path("/sys/fs/cgroup/memory.max"),  # cgroup v2
+        Path("/sys/fs/cgroup/memory/memory.limit_in_bytes"),  # cgroup v1
+    ):
+        try:
+            raw = cgroup_path.read_text(encoding="ascii").strip()
+            if raw != "max":
+                byte_limit = int(raw)
+                # cgroup v1 may report a huge sentinel when no limit is set.
+                if 0 < byte_limit < 2**60:
+                    limits.append(byte_limit / (1024 ** 3))
+        except (OSError, ValueError):
+            pass
+
     try:
         with open("/proc/meminfo", "r", encoding="ascii") as meminfo:
             for line in meminfo:
                 if line.startswith("MemTotal:"):
                     kib = int(line.split()[1])
-                    return kib / (1024 * 1024)
+                    limits.append(kib / (1024 * 1024))
+                    break
     except (OSError, ValueError, IndexError):
         pass
 
     try:
         pages = os.sysconf("SC_PHYS_PAGES")
         page_size = os.sysconf("SC_PAGE_SIZE")
-        return (pages * page_size) / (1024 ** 3)
+        limits.append((pages * page_size) / (1024 ** 3))
     except (AttributeError, OSError, ValueError):
-        return None
+        pass
 
+    return min(limits) if limits else None
 
 def generation_block_reason() -> str | None:
     ram_gb = get_total_memory_gb()
