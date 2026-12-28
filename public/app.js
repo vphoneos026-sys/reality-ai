@@ -1,122 +1,35 @@
-let lang = "ar";
-const $ = (selector) => document.querySelector(selector);
-const form = $("#chatForm");
-const input = $("#messageInput");
-const messages = $("#messages");
-const welcome = $("#welcome");
-const imageInput = $("#imageInput");
-const preview = $("#attachmentPreview");
-let selectedImage = null;
-let busy = false;
-
-const copy = {
-  ar: {
-    model: "مساعد REALITY", headline: "مرحباً بك في REALITY AI",
-    sub: "مساعدك الإبداعي. تحدث معي، أرسل صورة، أو أخبرني بما تريد صنعه.",
-    placeholder: "اكتب رسالتك إلى REALITY AI...",
-    note: "يمكنك إرفاق صورة. بعض ميزات الذكاء الاصطناعي تحتاج إلى ربط مزوّد مجاني أو مفتاح API.",
-    footer: "REALITY AI · مساحة إبداعية واحدة للمحادثة والصور والأفكار",
-    suggestions: ["حلّل صورة واقترح تعديلات", "اكتب فكرة فيديو واقعي", "حسّن صورة قديمة"],
-    prompts: ["حلّل هذه الصورة واقترح تعديلات احترافية عليها", "ساعدني في كتابة وصف لفيديو واقعي سينمائي", "أريد تحسين صورة قديمة مع الحفاظ على ملامحها"],
-    attach: "إرفاق صورة", remove: "إزالة الصورة", sending: "يفكر...",
-    imageReady: "تم إرفاق الصورة", needText: "اكتب رسالة أو أرفق صورة أولاً.",
-    failed: "تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وحاول مجدداً.",
-    noProvider: "واجهة المحادثة وإرفاق الصور جاهزة، لكن لم يتم ربط محرك ذكاء اصطناعي بعد. لتعمل الإجابات الذكية وتحليل الصور فعلياً، يجب إعداد مزوّد AI ومفتاحه على الخادم. لن أدّعي أنني حللت الصورة أو أنشأت الفيديو قبل تفعيل ذلك.",
-    generic: "وصلت رسالتك. هذه النسخة تعرض واجهة المحادثة وتستقبل الصور؛ تنفيذ الطلبات بالذكاء الاصطناعي يحتاج إلى تفعيل مزوّد الخدمة على الخادم.",
-    language: "EN"
-  },
-  en: {
-    model: "REALITY Assistant", headline: "Welcome to REALITY AI",
-    sub: "Your creative assistant. Chat, attach an image, or tell me what you want to make.",
-    placeholder: "Message REALITY AI...",
-    note: "You can attach an image. Some AI features require connecting a free provider or API key.",
-    footer: "REALITY AI · One creative space for chat, images and ideas",
-    suggestions: ["Analyze an image and suggest edits", "Write a realistic video idea", "Improve an old photo"],
-    prompts: ["Analyze this image and suggest professional edits", "Help me write a prompt for a realistic cinematic video", "I want to restore an old photo while preserving the features"],
-    attach: "Attach image", remove: "Remove image", sending: "Thinking...",
-    imageReady: "Image attached", needText: "Write a message or attach an image first.",
-    failed: "Could not reach the server. Check your connection and try again.",
-    noProvider: "The chat interface and image attachments are ready, but no AI engine is connected yet. Real AI replies and image analysis require configuring a provider and API key on the server. I won't pretend to have analyzed an image or created a video before that is enabled.",
-    generic: "Your message was received. This version provides the chat interface and image upload; AI task execution requires enabling a provider on the server.",
-    language: "العربية"
-  }
+let lang="ar", currentView="chat", chatImage=null, editorImage=null, rotation=0, files=[];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const translations={
+ar:{newChat:"محادثة جديدة",workspace:"مساحة العمل",chat:"المحادثة",imageStudio:"استوديو الصور",videoStudio:"استوديو الفيديو",voice:"الصوت والتحدث",files:"ملفاتي",freeMode:"الوضع المجاني · حسب توفر الخدمات",welcome:"أهلاً بك في REALITY AI",welcomeSub:"مساعدك الإبداعي في مكان واحد. اسأل، أرسل صورة، أو ابدأ مشروعاً.",suggestVideo:"ابتكر فكرة فيديو واقعي",suggestImage:"حلّل صورة واقترح تحسينات",suggestAd:"اكتب نص إعلان إبداعي",chatNote:"أرفق صورة أو ملفاً، أو استخدم الميكروفون للإملاء. ميزات الذكاء الاصطناعي تعتمد على توفر المحرك.",imageTitle:"استوديو الصور",imageSub:"ارفع صورة وطبّق تحسينات أساسية مباشرة في المتصفح.",chooseImage:"اختر صورة من جهازك",noImage:"لم يتم اختيار صورة",imagePreview:"معاينة الصورة تظهر هنا",quickEdits:"تعديلات سريعة",brightness:"السطوع",contrast:"التباين",saturation:"التشبع",rotate:"تدوير 90°",reset:"إعادة ضبط",downloadImage:"تنزيل الصورة المعدّلة",localEditNote:"هذه تعديلات محلية أساسية؛ لا تشمل إزالة العناصر أو التوليد الذكي.",videoTitle:"استوديو الفيديو",videoSub:"جهّز وصفاً مفصلاً لفيديو واقعي من فكرة أو صورة.",videoIdea:"ما الفيديو الذي تريد صنعه؟",style:"الأسلوب",duration:"المدة (ثانية)",makePrompt:"جهّز وصف الفيديو",readyPrompt:"الوصف الجاهز",copy:"نسخ",openVideoTools:"فتح أدوات فيديو مجانية",videoLimit:"إنشاء الفيديو نفسه يحتاج خدمة توليد GPU؛ الأدوات المجانية لها حصص وانتظار وقد تفتح خارج الموقع.",voiceTitle:"الصوت والتحدث",voiceSub:"استخدم الإملاء الصوتي أو اجعل المتصفح يقرأ النص بصوت.",startDictation:"🎙 ابدأ الإملاء الصوتي",voiceReady:"جاهز عند دعم المتصفح للميزة.",speak:"اقرأ النص بصوت",stop:"إيقاف",voiceLimit:"الصوت يعتمد على دعم Chrome وإعدادات اللغة في جهازك.",filesTitle:"ملفاتي",filesSub:"الملفات التي تختارها تبقى في هذه الجلسة ولا تُحفظ على خادم الموقع.",chooseFiles:"＋ إضافة ملفات",noFiles:"لم تضف ملفات بعد.",chatTitle:"المحادثة",imagePage:"استوديو الصور",videoPage:"استوديو الفيديو",voicePage:"الصوت والتحدث",filesPage:"ملفاتي",placeholder:"اكتب رسالتك إلى REALITY AI...",attached:"مرفق",remove:"إزالة",thinking:"يفكر...",empty:"اكتب رسالة أو أرفق ملفاً أولاً.",serverOff:"محرك الذكاء الاصطناعي غير مربوط حالياً. الواجهة جاهزة، لكن الردود الذكية وتحليل الصور يتطلبان إعداد مزوّد AI ومفتاحه على الخادم.",error:"تعذر الاتصال بالخادم. حاول مرة أخرى.",dictating:"أستمع إليك الآن...",dictationOff:"انتهى الإملاء أو أن الميزة غير مدعومة.",noSpeech:"لا يدعم هذا المتصفح الإملاء الصوتي. جرّب Chrome.",videoEmpty:"اكتب فكرة الفيديو أولاً.",promptLead:"أنشئ فيديو {style} مدته {duration} ثانية. المشهد: {idea}. اجعل الحركة طبيعية والتفاصيل واقعية والإضاءة متناسقة وحركة الكاميرا سلسة. تجنب التشوهات والكتابة العشوائية.",copied:"تم نسخ الوصف.",file:"ملف",downloaded:"تم تجهيز الصورة للتنزيل."},
+en:{newChat:"New chat",workspace:"Workspace",chat:"Chat",imageStudio:"Image studio",videoStudio:"Video studio",voice:"Voice",files:"My files",freeMode:"Free mode · subject to availability",welcome:"Welcome to REALITY AI",welcomeSub:"Your creative assistant in one place. Ask, attach an image, or start a project.",suggestVideo:"Create a realistic video idea",suggestImage:"Analyze an image and suggest edits",suggestAd:"Write a creative ad",chatNote:"Attach an image or file, or use the microphone to dictate. AI features depend on provider availability.",imageTitle:"Image studio",imageSub:"Upload an image and apply basic edits directly in your browser.",chooseImage:"Choose an image",noImage:"No image selected",imagePreview:"Your image preview appears here",quickEdits:"Quick edits",brightness:"Brightness",contrast:"Contrast",saturation:"Saturation",rotate:"Rotate 90°",reset:"Reset",downloadImage:"Download edited image",localEditNote:"These are basic local edits; object removal and generative editing are not included.",videoTitle:"Video studio",videoSub:"Prepare a detailed prompt for a realistic video.",videoIdea:"What video do you want to create?",style:"Style",duration:"Duration (seconds)",makePrompt:"Prepare video prompt",readyPrompt:"Ready prompt",copy:"Copy",openVideoTools:"Open free video tools",videoLimit:"Actual video generation requires a GPU service; free tools have quotas and wait times and may open outside this site.",voiceTitle:"Voice",voiceSub:"Use speech dictation or let your browser read text aloud.",startDictation:"🎙 Start dictation",voiceReady:"Ready when supported by your browser.",speak:"Read text aloud",stop:"Stop",voiceLimit:"Voice features depend on Chrome support and your device language settings.",filesTitle:"My files",filesSub:"Files you select stay in this session and are not stored on this website's server.",chooseFiles:"＋ Add files",noFiles:"No files added yet.",chatTitle:"Chat",imagePage:"Image studio",videoPage:"Video studio",voicePage:"Voice",filesPage:"My files",placeholder:"Message REALITY AI...",attached:"Attached",remove:"Remove",thinking:"Thinking...",empty:"Write a message or attach a file first.",serverOff:"The AI engine is not connected. The interface is ready, but real AI replies and image analysis require an AI provider and server key.",error:"Could not connect to the server. Try again.",dictating:"Listening...",dictationOff:"Dictation ended or is unsupported.",noSpeech:"Speech recognition is not supported here. Try Chrome.",videoEmpty:"Enter a video idea first.",promptLead:"Create a {style} video, {duration} seconds long. Scene: {idea}. Use natural motion, realistic details, consistent lighting and smooth camera movement. Avoid distortions and random text.",copied:"Prompt copied.",file:"File",downloaded:"Image ready to download."}
 };
-
-function addMessage(text, role = "assistant", imageUrl = null) {
-  const wrap = document.createElement("article");
-  wrap.className = "message " + role;
-  if (imageUrl) {
-    const img = document.createElement("img");
-    img.src = imageUrl; img.alt = lang === "ar" ? "الصورة المرفقة" : "Attached image";
-    img.className = "message-image";
-    wrap.append(img);
-  }
-  if (text) {
-    const body = document.createElement("p");
-    body.textContent = text;
-    wrap.append(body);
-  }
-  messages.append(wrap);
-  wrap.scrollIntoView({behavior:"smooth",block:"end"});
-  return wrap;
-}
-
-function updateLanguage() {
-  const t = copy[lang], ar = lang === "ar";
-  document.documentElement.lang = lang;
-  document.documentElement.dir = ar ? "rtl" : "ltr";
-  $("#modelLabel").textContent = t.model;
-  $("#headline").textContent = t.headline;
-  $("#subhead").textContent = t.sub;
-  input.placeholder = t.placeholder;
-  $("#composerNote").textContent = t.note;
-  $("#footerNote").textContent = t.footer;
-  $("#language").textContent = t.language;
-  $("#attachButton").title = t.attach;
-  $("#attachButton").setAttribute("aria-label", t.attach);
-  [...document.querySelectorAll("#suggestions button")].forEach((b,i)=>b.querySelector("span").textContent=t.suggestions[i]);
-  if (selectedImage) renderPreview();
-}
-
-function renderPreview() {
-  preview.hidden = !selectedImage;
-  preview.replaceChildren();
-  if (!selectedImage) return;
-  const img = document.createElement("img");
-  img.src = selectedImage.data; img.alt = copy[lang].imageReady;
-  const info = document.createElement("span"); info.textContent = selectedImage.name;
-  const remove = document.createElement("button"); remove.type="button"; remove.textContent="×";
-  remove.title=copy[lang].remove; remove.onclick=()=>{selectedImage=null;imageInput.value="";renderPreview();};
-  preview.append(img,info,remove);
-}
-
-$("#language").addEventListener("click",()=>{lang=lang==="ar"?"en":"ar";updateLanguage();});
-$("#attachButton").addEventListener("click",()=>imageInput.click());
-imageInput.addEventListener("change",()=>{
-  const file=imageInput.files?.[0]; if(!file)return;
-  if(!file.type.startsWith("image/"))return;
-  if(file.size>8*1024*1024){addMessage(lang==="ar"?"حجم الصورة أكبر من 8 ميغابايت. اختر صورة أصغر.":"Image is larger than 8 MB. Choose a smaller one.","assistant");imageInput.value="";return;}
-  const reader=new FileReader();
-  reader.onload=()=>{selectedImage={name:file.name,data:reader.result};renderPreview();};
-  reader.readAsDataURL(file);
-});
-document.querySelectorAll("#suggestions button").forEach((button,i)=>button.addEventListener("click",()=>{input.value=copy[lang].prompts[i];input.focus();}));
-
-form.addEventListener("submit",async(event)=>{
-  event.preventDefault(); if(busy)return;
-  const text=input.value.trim(), image=selectedImage;
-  if(!text&&!image){addMessage(copy[lang].needText);return;}
-  welcome.hidden=true;
-  addMessage(text || (lang==="ar"?"أرجو فحص هذه الصورة.":"Please inspect this image."),"user",image?.data||null);
-  input.value=""; selectedImage=null; imageInput.value=""; renderPreview();
-  busy=true; $("#sendButton").disabled=true;
-  const pending=addMessage(copy[lang].sending,"assistant");
-  try{
-    const response=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,language:lang,image:image?.data||null,imageName:image?.name||null})});
-    const data=await response.json();
-    pending.remove();
-    addMessage(data.reply || copy[lang].generic);
-  }catch(error){pending.remove();addMessage(copy[lang].failed);}
-  finally{busy=false;$("#sendButton").disabled=false;input.focus();}
-});
-updateLanguage();
+function t(k){return translations[lang][k]||k}
+function setView(view){currentView=view;$$(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+view));$$(".nav-item[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));const keys={chat:"chatTitle",image:"imagePage",video:"videoPage",voice:"voicePage",files:"filesPage"};$("#pageTitle").textContent=t(keys[view]);$("#sidebar").classList.remove("open")}
+$$(".nav-item[data-view]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+$("#menuToggle").onclick=()=>$("#sidebar").classList.toggle("open");
+$("#newChat").onclick=()=>{$("#messages").replaceChildren();$("#welcome").hidden=false;setView("chat")};
+function addMessage(text,role="assistant",fileData=null){const el=document.createElement("article");el.className="message "+role;if(fileData){if(fileData.type.startsWith("image/")){const im=document.createElement("img");im.src=fileData.data;im.className="message-image";el.append(im)}else{const f=document.createElement("div");f.className="file-chip";f.textContent="▤ "+fileData.name;el.append(f)}}if(text){const p=document.createElement("p");p.textContent=text;el.append(p)}$("#messages").append(el);el.scrollIntoView({behavior:"smooth",block:"end"});return el}
+function renderChatAttachment(){const box=$("#chatAttachment");box.hidden=!chatImage;box.replaceChildren();if(!chatImage)return;const span=document.createElement("span");span.textContent=chatImage.name;const btn=document.createElement("button");btn.textContent="×";btn.onclick=()=>{chatImage=null;$("#chatFile").value="";renderChatAttachment()};box.append(span,btn)}
+$("#chatAttach").onclick=()=>$("#chatFile").click();
+$("#chatFile").onchange=()=>{const f=$("#chatFile").files[0];if(!f)return;if(f.size>8*1024*1024){addMessage(lang==="ar"?"حجم الملف أكبر من 8 ميغابايت.":"File exceeds 8 MB.");return}const r=new FileReader();r.onload=()=>{chatImage={name:f.name,type:f.type,data:r.result};renderChatAttachment()};r.readAsDataURL(f)};
+$$(".suggestions button").forEach(b=>b.onclick=()=>{$("#chatInput").value=b.dataset.prompt;$("#chatInput").focus()});
+$("#chatForm").onsubmit=async e=>{e.preventDefault();const text=$("#chatInput").value.trim(),att=chatImage;if(!text&&!att){addMessage(t("empty"));return}$("#welcome").hidden=true;addMessage(text,"user",att);$("#chatInput").value="";chatImage=null;$("#chatFile").value="";renderChatAttachment();const pending=addMessage(t("thinking"));$("#sendButton").disabled=true;try{const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,language:lang,image:att?.type.startsWith("image/")?att.data:null,imageName:att?.name||null})});const d=await r.json();pending.remove();addMessage(d.reply||t("serverOff"))}catch{pending.remove();addMessage(t("error"))}finally{$("#sendButton").disabled=false}};
+function loadImage(file){const img=new Image();img.onload=()=>{editorImage=img;rotation=0;$("#imageName").textContent=file.name;$("#downloadImage").disabled=false;drawImage()};img.src=URL.createObjectURL(file)}
+$("#chooseImage").onclick=()=>$("#imageFile").click();$("#imageFile").onchange=()=>{if($("#imageFile").files[0])loadImage($("#imageFile").files[0])};
+function drawImage(){if(!editorImage)return;const c=$("#imageCanvas"),ctx=c.getContext("2d"),turn=rotation%180!==0;c.width=turn?editorImage.height:editorImage.width;c.height=turn?editorImage.width:editorImage.height;ctx.save();ctx.translate(c.width/2,c.height/2);ctx.rotate(rotation*Math.PI/180);ctx.filter="brightness("+$("#brightness").value+"%) contrast("+$("#contrast").value+"%) saturate("+$("#saturation").value+"%)";ctx.drawImage(editorImage,-editorImage.width/2,-editorImage.height/2);ctx.restore();$("#emptyCanvas").hidden=true}
+["brightness","contrast","saturation"].forEach(id=>$("#"+id).oninput=drawImage);
+$("#rotateImage").onclick=()=>{rotation=(rotation+90)%360;drawImage()};
+$("#resetImage").onclick=()=>{$("#brightness").value=100;$("#contrast").value=100;$("#saturation").value=100;rotation=0;drawImage()};
+$("#downloadImage").onclick=()=>{const a=document.createElement("a");a.download="reality-ai-edited.png";a.href=$("#imageCanvas").toDataURL("image/png");a.click()};
+$("#makePrompt").onclick=()=>{const idea=$("#videoIdea").value.trim();if(!idea){$("#videoIdea").focus();return}const styles={photorealistic:lang==="ar"?"واقعي جداً":"photorealistic",cinematic:lang==="ar"?"سينمائي":"cinematic",documentary:lang==="ar"?"وثائقي":"documentary",commercial:lang==="ar"?"إعلاني":"commercial"};const template=t("promptLead");const prompt=template.replace("{style}",styles[$("#videoStyle").value]).replace("{duration}",$("#videoDuration").value).replace("{idea}",idea);$("#videoPrompt").textContent=prompt;$("#videoResult").hidden=false};
+$("#copyVideoPrompt").onclick=async()=>{try{await navigator.clipboard.writeText($("#videoPrompt").textContent);$("#copyVideoPrompt").textContent=t("copied")}catch{}};
+$("#openVideoTools").onclick=()=>window.open("https://huggingface.co/spaces?category=video-generation&hardware=zerogpu","_blank","noopener");
+let recognition=null;const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+$("#startDictation").onclick=()=>{if(!SpeechRecognition){$("#voiceStatus").textContent=t("noSpeech");return}recognition=new SpeechRecognition();recognition.lang=lang==="ar"?"ar-TN":"en-US";recognition.interimResults=true;recognition.onstart=()=>$("#voiceStatus").textContent=t("dictating");recognition.onresult=e=>{let s="";for(let i=e.resultIndex;i<e.results.length;i++)s+=e.results[i][0].transcript;$("#speechText").value=s};recognition.onerror=()=>$("#voiceStatus").textContent=t("dictationOff");recognition.onend=()=>$("#voiceStatus").textContent=t("voiceReady");recognition.start()};
+$("#speakText").onclick=()=>{if(!("speechSynthesis"in window))return;const u=new SpeechSynthesisUtterance($("#speechText").value);u.lang=lang==="ar"?"ar":"en-US";speechSynthesis.speak(u)};$("#stopSpeech").onclick=()=>speechSynthesis?.cancel();
+$("#chooseFiles").onclick=()=>$("#libraryFile").click();$("#libraryFile").onchange=()=>{files.push(...Array.from($("#libraryFile").files));renderFiles()};
+function renderFiles(){const list=$("#fileList");list.replaceChildren();if(!files.length){const p=document.createElement("p");p.className="muted";p.textContent=t("noFiles");list.append(p);return}files.forEach((f,i)=>{const row=document.createElement("div");row.className="file-row";row.textContent="▤ "+f.name+" · "+Math.ceil(f.size/1024)+" KB";const del=document.createElement("button");del.textContent="×";del.onclick=()=>{files.splice(i,1);renderFiles()};row.append(del);list.append(row)})}
+$("#language").onclick=()=>{lang=lang==="ar"?"en":"ar";document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";$$("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations[lang][k])el.textContent=translations[lang][k]});$("#language span").textContent=lang==="ar"?"English":"العربية";$("#chatInput").placeholder=t("placeholder");$("#pageTitle").textContent=t(({chat:"chatTitle",image:"imagePage",video:"videoPage",voice:"voicePage",files:"filesPage"})[currentView]);renderChatAttachment()};
+$$("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(translations.ar[k])el.textContent=translations.ar[k]});
+$("#chatInput").placeholder=t("placeholder");
