@@ -1,47 +1,56 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101018">
-  <meta name="description" content="REALITY AI — مساعدك الإبداعي للمحادثة والصور والفيديو.">
-  <title>REALITY AI</title>
-  <link rel="stylesheet" href="/style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111116">
+<meta name="description" content="REALITY AI — مساعدك الإبداعي للمحادثة والصور والفيديو والصوت."><title>REALITY AI</title><link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <main class="app">
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="REALITY AI">◈ <span>REALITY <b>AI</b></span></a>
-      <div class="top-actions">
-        <span class="model-label" id="modelLabel">مساعد REALITY</span>
-        <button class="icon-button" id="language" type="button" aria-label="Change language">EN</button>
-      </div>
-    </header>
-    <section class="conversation" id="conversation" aria-live="polite">
-      <div class="welcome" id="welcome">
-        <div class="logo-mark">◈</div>
-        <h1 id="headline">مرحباً بك في REALITY AI</h1>
-        <p id="subhead">مساعدك الإبداعي. تحدث معي، أرسل صورة، أو أخبرني بما تريد صنعه.</p>
-        <div class="suggestions" id="suggestions">
-          <button type="button" data-prompt="حلّل هذه الصورة واقترح تعديلات احترافية عليها">🖼️ <span>حلّل صورة واقترح تعديلات</span></button>
-          <button type="button" data-prompt="ساعدني في كتابة وصف لفيديو واقعي سينمائي">🎬 <span>اكتب فكرة فيديو واقعي</span></button>
-          <button type="button" data-prompt="أريد تحسين صورة قديمة مع الحفاظ على ملامحها">✨ <span>حسّن صورة قديمة</span></button>
-        </div>
-      </div>
-      <div id="messages" class="messages"></div>
-    </section>
-    <section class="composer-wrap">
-      <div id="attachmentPreview" class="attachment-preview" hidden></div>
-      <form id="chatForm" class="composer">
-        <input id="imageInput" type="file" accept="image/*" hidden>
-        <button type="button" id="attachButton" class="tool-button" aria-label="إرفاق صورة" title="إرفاق صورة">＋</button>
-        <textarea id="messageInput" rows="1" placeholder="اكتب رسالتك إلى REALITY AI..." aria-label="رسالتك" required></textarea>
-        <button type="submit" id="sendButton" class="send-button" aria-label="إرسال">↑</button>
-      </form>
-      <p class="composer-note" id="composerNote">يمكنك إرفاق صورة. بعض ميزات الذكاء الاصطناعي تحتاج إلى ربط مزوّد مجاني أو مفتاح API.</p>
-    </section>
-    <footer id="footerNote">REALITY AI · مساحة إبداعية واحدة للمحادثة والصور والأفكار</footer>
-  </main>
-  <script src="/app.js"></script>
-</body>
-</html>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="/">◈ <span>REALITY <b>AI</b></span></a>
+  <button class="new-chat" id="newChat">＋ <span data-i18n="newChat">محادثة جديدة</span></button>
+  <div class="nav-label" data-i18n="workspace">مساحة العمل</div>
+  <nav class="nav">
+    <button class="nav-item active" data-view="chat"><span>◉</span><span data-i18n="chat">المحادثة</span></button>
+    <button class="nav-item" data-view="image"><span>▧</span><span data-i18n="imageStudio">استوديو الصور</span></button>
+    <button class="nav-item" data-view="video"><span>▶</span><span data-i18n="videoStudio">استوديو الفيديو</span></button>
+    <button class="nav-item" data-view="voice"><span>♫</span><span data-i18n="voice">الصوت والتحدث</span></button>
+    <button class="nav-item" data-view="files"><span>▤</span><span data-i18n="files">ملفاتي</span></button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="free-note"><span class="dot"></span><span data-i18n="freeMode">الوضع المجاني · حسب توفر الخدمات</span></div>
+    <button class="nav-item" id="language">文 <span>English</span></button>
+  </div>
+</aside>
+<main class="main">
+<header class="topbar"><button id="menuToggle" class="menu-toggle" aria-label="القائمة">☰</button><div id="pageTitle">المحادثة</div><span class="top-brand">REALITY <b>AI</b></span></header>
+<section class="view active" id="view-chat">
+  <div class="chat-scroll" id="chatScroll">
+    <div class="welcome" id="welcome"><div class="hero-mark">◈</div><h1 data-i18n="welcome">أهلاً بك في REALITY AI</h1><p data-i18n="welcomeSub">مساعدك الإبداعي في مكان واحد. اسأل، أرسل صورة، أو ابدأ مشروعاً.</p>
+    <div class="suggestions">
+      <button data-prompt="ساعدني في ابتكار فكرة فيديو واقعي سينمائي"><b>🎬</b><span data-i18n="suggestVideo">ابتكر فكرة فيديو واقعي</span></button>
+      <button data-prompt="أريد تحليل صورة واقتراح تحسينات لها"><b>🖼️</b><span data-i18n="suggestImage">حلّل صورة واقترح تحسينات</span></button>
+      <button data-prompt="اكتب لي نصاً إبداعياً لإعلان قصير"><b>✍️</b><span data-i18n="suggestAd">اكتب نص إعلان إبداعي</span></button>
+    </div></div>
+    <div id="messages" class="messages"></div>
+  </div>
+  <div class="composer-area"><div id="chatAttachment" class="attachment-strip" hidden></div>
+    <form id="chatForm" class="composer"><input id="chatFile" type="file" accept="image/*,video/*,.pdf,.txt" hidden>
+      <button type="button" class="round-tool" id="chatAttach" title="إرفاق ملف">＋</button><textarea id="chatInput" rows="1" placeholder="اكتب رسالتك إلى REALITY AI..." required></textarea>
+      <button type="button" class="round-tool" id="voiceInput" title="إملاء صوتي">🎙</button><button class="send" type="submit">↑</button>
+    </form><p class="tiny-note" data-i18n="chatNote">أرفق صورة أو ملفاً، أو استخدم الميكروفون للإملاء. ميزات الذكاء الاصطناعي تعتمد على توفر المحرك.</p>
+  </div>
+</section>
+<section class="view tool-view" id="view-image">
+  <div class="tool-heading"><div class="tool-icon">▧</div><div><h1 data-i18n="imageTitle">استوديو الصور</h1><p data-i18n="imageSub">ارفع صورة وطبّق تحسينات أساسية مباشرة في المتصفح.</p></div></div>
+  <div class="panel upload-panel"><input type="file" id="imageFile" accept="image/*" hidden><button class="primary" id="chooseImage" data-i18n="chooseImage">اختر صورة من جهازك</button><span id="imageName" class="muted" data-i18n="noImage">لم يتم اختيار صورة</span></div>
+  <div class="editor-grid"><div class="preview-panel"><canvas id="imageCanvas" width="900" height="650"></canvas><div id="emptyCanvas" data-i18n="imagePreview">معاينة الصورة تظهر هنا</div></div>
+  <div class="panel controls"><h3 data-i18n="quickEdits">تعديلات سريعة</h3><label><span data-i18n="brightness">السطوع</span><input id="brightness" type="range" min="50" max="160" value="100"></label><label><span data-i18n="contrast">التباين</span><input id="contrast" type="range" min="50" max="160" value="100"></label><label><span data-i18n="saturation">التشبع</span><input id="saturation" type="range" min="0" max="180" value="100"></label><div class="button-row"><button id="rotateImage" class="secondary" data-i18n="rotate">تدوير 90°</button><button id="resetImage" class="secondary" data-i18n="reset">إعادة ضبط</button></div><button id="downloadImage" class="primary full" disabled data-i18n="downloadImage">تنزيل الصورة المعدّلة</button><p class="tiny-note" data-i18n="localEditNote">هذه تعديلات محلية أساسية؛ لا تشمل إزالة العناصر أو التوليد الذكي.</p></div></div>
+</section>
+<section class="view tool-view" id="view-video">
+  <div class="tool-heading"><div class="tool-icon">▶</div><div><h1 data-i18n="videoTitle">استوديو الفيديو</h1><p data-i18n="videoSub">جهّز وصفاً مفصلاً لفيديو واقعي من فكرة أو صورة.</p></div></div>
+  <div class="panel video-panel"><label for="videoIdea" data-i18n="videoIdea">ما الفيديو الذي تريد صنعه؟</label><textarea id="videoIdea" rows="5" placeholder="مثلاً: لقطة سينمائية واقعية لمدينة تونسية عند الغروب..."></textarea><div class="field-row"><label><span data-i18n="style">الأسلوب</span><select id="videoStyle"><option value="photorealistic">واقعي جداً</option><option value="cinematic">سينمائي</option><option value="documentary">وثائقي</option><option value="commercial">إعلاني</option></select></label><label><span data-i18n="duration">المدة</span><select id="videoDuration"><option>5</option><option>10</option><option>15</option></select></label></div><button class="primary" id="makePrompt" data-i18n="makePrompt">جهّز وصف الفيديو</button><div id="videoResult" class="result-box" hidden><h3 data-i18n="readyPrompt">الوصف الجاهز</h3><p id="videoPrompt"></p><div class="button-row"><button id="copyVideoPrompt" class="secondary" data-i18n="copy">نسخ</button><button id="openVideoTools" class="primary" data-i18n="openVideoTools">فتح أدوات فيديو مجانية</button></div></div><p class="tiny-note" data-i18n="videoLimit">إنشاء الفيديو نفسه يحتاج خدمة توليد GPU؛ الأدوات المجانية لها حصص وانتظار وقد تفتح خارج الموقع.</p></div>
+</section>
+<section class="view tool-view" id="view-voice"><div class="tool-heading"><div class="tool-icon">♫</div><div><h1 data-i18n="voiceTitle">الصوت والتحدث</h1><p data-i18n="voiceSub">استخدم الإملاء الصوتي أو اجعل المتصفح يقرأ النص بصوت.</p></div></div><div class="panel voice-panel"><button class="primary" id="startDictation" data-i18n="startDictation">🎙 ابدأ الإملاء الصوتي</button><p id="voiceStatus" class="muted" data-i18n="voiceReady">جاهز عند دعم المتصفح للميزة.</p><textarea id="speechText" rows="5" placeholder="اكتب نصاً ليتم قراءته..."></textarea><div class="button-row"><button class="secondary" id="speakText" data-i18n="speak">اقرأ النص بصوت</button><button class="secondary" id="stopSpeech" data-i18n="stop">إيقاف</button></div><p class="tiny-note" data-i18n="voiceLimit">الصوت يعتمد على دعم Chrome وإعدادات اللغة في جهازك.</p></div></section>
+<section class="view tool-view" id="view-files"><div class="tool-heading"><div class="tool-icon">▤</div><div><h1 data-i18n="filesTitle">ملفاتي</h1><p data-i18n="filesSub">الملفات التي تختارها تبقى في هذه الجلسة ولا تُحفظ على خادم الموقع.</p></div></div><div class="panel"><input type="file" id="libraryFile" multiple hidden><button class="primary" id="chooseFiles" data-i18n="chooseFiles">＋ إضافة ملفات</button><div id="fileList" class="file-list"><p class="muted" data-i18n="noFiles">لم تضف ملفات بعد.</p></div></div></section>
+</main></div><script src="/app.js"></script></body></html>
