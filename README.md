@@ -6,7 +6,7 @@ A local-first text-to-image starter built with FastAPI and Hugging Face Diffuser
 
 - **8 GB RAM is the hard minimum configured for this Stable Diffusion 1.5 integration; 16 GB or more is preferable.**
 - An NVIDIA GPU with compatible CUDA/PyTorch is strongly recommended. CPU inference is supported only on adequately sized machines and can be very slow.
-- On a server limited to **4 GB RAM**, the API and interface can start, but image generation is deliberately blocked with HTTP 503 before model loading. This avoids exhausting server memory. Do not lower the guard to force generation.
+- On a server limited to **4 GB RAM**, the API and interface can start, but image generation is deliberately blocked with HTTP 503 before model loading. Do not lower the guard to force generation.
 - The health endpoint reports detected RAM, the minimum, and whether generation is available. Container/cgroup memory limits are checked as well as host RAM.
 
 ## Run locally
@@ -29,15 +29,19 @@ A local-first text-to-image starter built with FastAPI and Hugging Face Diffuser
 
 The first generation on a compatible machine downloads the configured model. The default is Stable Diffusion 1.5. To select another Diffusers-compatible model, set `REALITY_IMAGE_MODEL` before starting the server. Check the model's license and hardware requirements before use.
 
+## Android phone engine (experimental; not ready on the target phone)
+
+The optional browser connector expects a separate local Android inference process at `127.0.0.1:8368`. It does not install or start that process. The target Galaxy A07 has **4 GB physical RAM + 4 GB RAM Plus virtual memory**, not 8 GB physical RAM. Compatibility and actual image generation have not been verified. See [mobile/README.md](mobile/README.md) for the current limitations. The documented Termux route is not suitable for a user who does not have Termux; a no-install Android runtime has not yet been built.
+
 ## Local-only and cost safeguards
 
 - No paid API integration, remote inference endpoint, or billing credentials are included.
-- Inference runs on the machine/container where this Python service runs. Deploying to a general web host does not provide free GPU inference.
-- The model download requires internet bandwidth and disk space; subsequent runs use the local model cache. Local compute also uses electricity.
+- Inference runs on the machine/container where the Python service runs. Deploying to a general web host does not provide free GPU inference.
+- Model downloads require internet bandwidth and disk space; local compute also uses electricity.
 - The server binds to `127.0.0.1` by default. Do not expose it publicly without authentication, TLS, rate limiting, and a security review.
 - Generated images are stored in `data/generated` and are not automatically uploaded elsewhere.
 
-## Android phone engine (experimental)\n\nReality AI can optionally send generation requests from the phone browser to a local `stable-diffusion.cpp` server running on `127.0.0.1:8368`. See [mobile/README.md](mobile/README.md) for Termux build steps, tiny-model guidance, and browser permission/CORS caveats. The phone has 8 GB physical RAM but the available memory is lower because Android uses part of it; start with a tiny distilled model.\n\n## API
+## API
 
 - `GET /api/health` — runtime, effective RAM, and generation availability
 - `POST /api/generate` — generate a PNG when the memory guard allows it
