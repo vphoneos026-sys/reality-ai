@@ -24,6 +24,7 @@ MODEL_ID = os.getenv("REALITY_IMAGE_MODEL", "stable-diffusion-v1-5/stable-diffus
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 PIPELINE: StableDiffusionPipeline | None = None
 PIPELINE_LOCK = threading.Lock()
+GENERATION_LOCK = threading.Lock()
 
 app = FastAPI(title="Reality AI Local Image Studio", version="0.1.0")
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
@@ -77,23 +78,25 @@ def health():
 async def generate(request: GenerateRequest):
     try:
         def render():
-            pipe = get_pipeline()
-            generator_device = DEVICE if DEVICE == "cuda" else "cpu"
-            generator = torch.Generator(device=generator_device)
-            seed = request.seed if request.seed is not None else secrets.randbelow(2**32)
-            generator.manual_seed(seed)
-            result = pipe(
-                prompt=request.prompt,
-                negative_prompt=request.negative_prompt or None,
-                width=request.width,
-                height=request.height,
-                num_inference_steps=request.steps,
-                guidance_scale=request.guidance_scale,
-                generator=generator,
-            )
-            filename = f"{secrets.token_hex(12)}.png"
-            result.images[0].save(OUTPUT_DIR / filename, format="PNG")
-            return {"filename": filename, "seed": seed, "url": f"/api/images/{filename}"}
+            # Serialize inference to avoid concurrent requests exhausting local RAM/VRAM.
+            with GENERATION_LOCK:
+                pipe = get_pipeline()
+                generator_device = DEVICE if DEVICE == "cuda" else "cpu"
+                generator = torch.Generator(device=generator_device)
+                seed = request.seed if request.seed is not None else secrets.randbelow(2**32)
+                generator.manual_seed(seed)
+                result = pipe(
+                    prompt=request.prompt,
+                    negative_prompt=request.negative_prompt or None,
+                    width=request.width,
+                    height=request.height,
+                    num_inference_steps=request.steps,
+                    guidance_scale=request.guidance_scale,
+                    generator=generator,
+                )
+                filename = f"{secrets.token_hex(12)}.png"
+                result.images[0].save(OUTPUT_DIR / filename, format="PNG")
+                return {"filename": filename, "seed": seed, "url": f"/api/images/{filename}"}
 
         return await run_in_threadpool(render)
     except Exception as exc:
