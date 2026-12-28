@@ -64,7 +64,7 @@ Use the built-in UI to select/configure a compatible model and confirm one image
 4. Tap **فحص اتصال الهاتف**. If the browser asks for local-network access, allow it for this site.
 5. Generate a 512×512 image.
 
-The web interface calls `GET /sdapi/v1/sd-models`? No; the connection check uses `GET /v1/models` and generation uses `POST /sdapi/v1/txt2img`. If the browser blocks the cross-origin localhost request (CORS or local-network access policy), use the built-in local UI at `http://127.0.0.1:8368/` for now; do not expose the phone server to the public internet to work around it.
+The connection check uses `GET /v1/models` and image generation uses `POST /sdapi/v1/txt2img`. If the browser blocks the cross-origin localhost request (CORS or local-network access policy), use the built-in local UI at `http://127.0.0.1:8368/` for now; do not expose the phone server to the public internet to work around it.
 
 ## Privacy and cost
 
