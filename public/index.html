@@ -4,36 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101018">
+  <meta name="description" content="REALITY AI — مساعدك الإبداعي للمحادثة والصور والفيديو.">
   <title>REALITY AI</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <aside>
-    <h2>◈ REALITY <b>AI</b></h2>
-    <p id="tag">حوّل أفكارك إلى مشاهد سينمائية.</p>
-    <button id="language" type="button">English</button>
-  </aside>
-  <main>
-    <header>REALITY AI <span id="studio">● الاستوديو المجاني</span></header>
-    <section id="welcome">
-      <div class="mark">◈</div>
-      <h1 id="headline">تخيّل المشهد. صفه. شاهده.</h1>
-      <p id="sub">محادثة واحدة لصناعة فيديوهات سينمائية من أفكارك.</p>
-      <div class="samples">
-        <button type="button">مشهد وثائقي واقعي</button>
-        <button type="button">قصة قصيرة في مشهد واحد</button>
-        <button type="button">إعلان سينمائي</button>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="REALITY AI">◈ <span>REALITY <b>AI</b></span></a>
+      <div class="top-actions">
+        <span class="model-label" id="modelLabel">مساعد REALITY</span>
+        <button class="icon-button" id="language" type="button" aria-label="Change language">EN</button>
       </div>
+    </header>
+    <section class="conversation" id="conversation" aria-live="polite">
+      <div class="welcome" id="welcome">
+        <div class="logo-mark">◈</div>
+        <h1 id="headline">مرحباً بك في REALITY AI</h1>
+        <p id="subhead">مساعدك الإبداعي. تحدث معي، أرسل صورة، أو أخبرني بما تريد صنعه.</p>
+        <div class="suggestions" id="suggestions">
+          <button type="button" data-prompt="حلّل هذه الصورة واقترح تعديلات احترافية عليها">🖼️ <span>حلّل صورة واقترح تعديلات</span></button>
+          <button type="button" data-prompt="ساعدني في كتابة وصف لفيديو واقعي سينمائي">🎬 <span>اكتب فكرة فيديو واقعي</span></button>
+          <button type="button" data-prompt="أريد تحسين صورة قديمة مع الحفاظ على ملامحها">✨ <span>حسّن صورة قديمة</span></button>
+        </div>
+      </div>
+      <div id="messages" class="messages"></div>
     </section>
-    <section id="chat" aria-live="polite"></section>
-    <form id="form">
-      <textarea id="prompt" placeholder="صف الفيديو الواقعي الذي تريد صنعه..." required></textarea>
-      <div>
-        <small id="hint">اكتب وصفاً واضحاً للمشهد والحركة والكاميرا.</small>
-        <button type="submit">افتح مولّد فيديو مجاني ↑</button>
-      </div>
-      <small id="notice">وضع مجاني: نفتح مولدات الفيديو المجتمعية.</small>
-    </form>
+    <section class="composer-wrap">
+      <div id="attachmentPreview" class="attachment-preview" hidden></div>
+      <form id="chatForm" class="composer">
+        <input id="imageInput" type="file" accept="image/*" hidden>
+        <button type="button" id="attachButton" class="tool-button" aria-label="إرفاق صورة" title="إرفاق صورة">＋</button>
+        <textarea id="messageInput" rows="1" placeholder="اكتب رسالتك إلى REALITY AI..." aria-label="رسالتك" required></textarea>
+        <button type="submit" id="sendButton" class="send-button" aria-label="إرسال">↑</button>
+      </form>
+      <p class="composer-note" id="composerNote">يمكنك إرفاق صورة. بعض ميزات الذكاء الاصطناعي تحتاج إلى ربط مزوّد مجاني أو مفتاح API.</p>
+    </section>
+    <footer id="footerNote">REALITY AI · مساحة إبداعية واحدة للمحادثة والصور والأفكار</footer>
   </main>
   <script src="/app.js"></script>
 </body>
