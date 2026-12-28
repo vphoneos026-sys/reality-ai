@@ -37,7 +37,7 @@ The first generation on a compatible machine downloads the configured model. The
 - The server binds to `127.0.0.1` by default. Do not expose it publicly without authentication, TLS, rate limiting, and a security review.
 - Generated images are stored in `data/generated` and are not automatically uploaded elsewhere.
 
-## API
+## Android phone engine (experimental)\n\nReality AI can optionally send generation requests from the phone browser to a local `stable-diffusion.cpp` server running on `127.0.0.1:8368`. See [mobile/README.md](mobile/README.md) for Termux build steps, tiny-model guidance, and browser permission/CORS caveats. The phone has 8 GB physical RAM but the available memory is lower because Android uses part of it; start with a tiny distilled model.\n\n## API
 
 - `GET /api/health` — runtime, effective RAM, and generation availability
 - `POST /api/generate` — generate a PNG when the memory guard allows it
