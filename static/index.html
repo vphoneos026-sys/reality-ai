@@ -24,6 +24,15 @@
   <header class="top"><div class="brand">Reality <span>AI</span></div><div class="status">● محرك محلي — دون API مدفوع</div></header>
   <h1>استوديو توليد الصور</h1>
   <p class="sub">حوّل وصفك إلى صورة باستخدام نموذج مفتوح المصدر يعمل على جهازك.</p>
+  <section class="panel" style="margin-bottom:18px">
+    <h2>مصدر التوليد</h2>
+    <div class="grid">
+      <div><label for="engine">المحرك</label><select id="engine"><option value="phone">الهاتف — محلي</option><option value="server">الخادم — Stable Diffusion</option></select></div>
+      <div><label for="phoneUrl">عنوان محرك الهاتف</label><input id="phoneUrl" value="http://127.0.0.1:8368" inputmode="url" autocomplete="url"></div>
+    </div>
+    <div class="actions"><button class="secondary" id="checkPhone">فحص اتصال الهاتف</button><span id="engineStatus" class="hint">اختر محرك الهاتف بعد تشغيله على هذا الهاتف.</span></div>
+    <p class="hint">وضع الهاتف يرسل الوصف إلى محرك محلي على 127.0.0.1؛ لا يغادر الطلب الهاتف إلى خدمة توليد سحابية. قد يطلب المتصفح إذناً للاتصال المحلي.</p>
+  </section>
   <div class="layout">
     <section class="panel">
       <h2>إنشاء صورة جديدة</h2>
@@ -38,7 +47,7 @@
       <label for="seed">Seed (اختياري لإعادة النتيجة)</label><input id="seed" type="number" min="0" max="4294967295" placeholder="اتركه فارغاً لاختيار تلقائي">
       <div class="actions"><button id="generate">توليد الصورة</button><button class="secondary" id="refresh">تحديث المعرض</button></div>
       <p id="message" role="status"></p>
-      <p class="hint">قد يستغرق التحميل الأول للنموذج وقتاً ومساحة تخزين كبيرتين. يعمل CPU ببطء؛ يفضّل GPU متوافق.</p>
+      <p class="hint">محرك الخادم يحتاج 8GB RAM على الأقل. على الخادم ذي 4GB استخدم محرك الهاتف. قد يكون التوليد على CPU بطيئاً.</p>
     </section>
     <section class="panel">
       <h2>معاينة النتيجة</h2>
@@ -51,6 +60,24 @@
 </main>
 <script>
 const $=id=>document.getElementById(id);
+const phoneBase=()=>$('phoneUrl').value.trim().replace(/\\/$/,'');
+async function checkPhone(){
+  const base=phoneBase();
+  $('engineStatus').textContent='جارٍ فحص المحرك المحلي…';
+  try{
+    const r=await fetch(base+'/v1/models',{method:'GET'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    $('engineStatus').textContent='الهاتف متصل — محرك الصور المحلي جاهز.';
+    $('engineStatus').className='hint safe';
+    return data;
+  }catch(e){
+    $('engineStatus').textContent='تعذر الاتصال. شغّل sd-server على الهاتف وافتح إذن الاتصال المحلي في المتصفح إن ظهر.';
+    $('engineStatus').className='hint';
+    throw e;
+  }
+}
+$('checkPhone').onclick=()=>checkPhone().catch(()=>{});
 async function loadGallery(){
   try{const r=await fetch('/api/images');const items=await r.json();$('gallery').innerHTML='';
     items.forEach(item=>{const img=document.createElement('img');img.src=item.url;img.alt='صورة مولدة';img.loading='lazy';img.onclick=()=>showImage(item.url);$('gallery').appendChild(img)});
@@ -63,7 +90,20 @@ $('generate').onclick=async()=>{
   const payload={prompt,negative_prompt:$('negative').value,width:size,height:size,steps:Number($('steps').value)};
   if(seed!=='')payload.seed=Number(seed);
   $('generate').disabled=true;$('message').textContent='جارٍ تجهيز المحرك وتوليد الصورة… قد يستغرق أول تشغيل وقتاً أطول.';
-  try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const data=await r.json();if(!r.ok)throw new Error(data.detail||'فشل التوليد');showImage(data.url);$('message').textContent='اكتمل التوليد — Seed: '+data.seed;await loadGallery()}
+  try{
+    if($('engine').value==='phone'){
+      const base=phoneBase();
+      const r=await fetch(base+'/v1/images/generations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,size:size+'x'+size,n:1,output_format:'png'})});
+      const data=await r.json();if(!r.ok)throw new Error(data.error?.message||data.detail||'تعذر التوليد من الهاتف');
+      const encoded=data.data?.[0]?.b64_json;if(!encoded)throw new Error('لم يُرجع محرك الهاتف صورة.');
+      showImage('data:image/png;base64,'+encoded);
+      $('message').textContent='اكتمل التوليد محلياً على الهاتف.';
+    }else{
+      const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      const data=await r.json();if(!r.ok)throw new Error(data.detail||'فشل التوليد');
+      showImage(data.url);$('message').textContent='اكتمل التوليد — Seed: '+data.seed;await loadGallery();
+    }
+  }
   catch(e){$('message').textContent=e.message}
   finally{$('generate').disabled=false}
 };
